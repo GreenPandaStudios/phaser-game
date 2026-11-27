@@ -1,203 +1,51 @@
-/* ScoreKeeper Component Styles */
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
-
 .score-container {
-	background: rgba(20, 20, 35, 0.85);
-	padding: 10px 16px;
-	border-radius: var(--border-radius);
-	color: #5eff5a; /* Softer arcade green */
-	font-family: "Press Start 2P", Courier, monospace; /* Retro game font */
-	box-shadow: 0 0 15px rgba(94, 255, 90, 0.25); /* Subtle neon glow effect */
-	margin: 15px auto;
-	text-align: center;
-	border: 1px solid #5eff5a;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	backdrop-filter: blur(5px);
-	-webkit-backdrop-filter: blur(5px);
-	width: calc(100% - 30px);
-	max-width: 1000px;
-	position: fixed;
-	top: 85px;
-	left: 0;
-	right: 0;
-	z-index: 100;
+  width: min(100%, 808px, calc((100dvh - 270px) * 4 / 3 + 8px));
+  margin: 0 auto;
+  padding: 3px;
+  border: 1px solid #789b7a;
+  background: #0a100f;
+  box-shadow: 0 0 0 3px #1c2d22, 0 12px 45px #0007;
 }
-
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(-20px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+.score-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--screen-line);
+  background: #111d17;
 }
-
+.current-score-section, .high-score-section { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.score-label { color: var(--text-muted); font-size: 8px; text-transform: uppercase; }
+.current-score { font-size: 20px; line-height: 1.4; color: #e5ffdb; text-shadow: 0 0 10px #b4ffae44; }
+.high-score { color: #ffdc8b; font-size: 14px; }
+.multiplier-section { font-size: 14px; min-width: 36px; text-align: right; }
+.score-actions button { font-size: 8px; padding: 9px 10px; }
+.multiplier-section.hard-hit { animation: score-flash 0.4s ease-out; }
+.score-container.shaking { animation: cabinet-jolt 0.16s linear infinite; }
+.current-score.scored { animation: score-pop 0.24s cubic-bezier(.2, .8, .3, 1); }
+.current-score-section.drooping { animation: score-drop 0.45s ease-out; }
+@keyframes cabinet-jolt {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px) rotate(-.3deg); }
+  30% { transform: translate(8px, -5px) rotate(.4deg); }
+  45% { transform: translate(-9px, -2px) rotate(-.4deg); }
+  60% { transform: translate(7px, 5px) rotate(.3deg); }
+  80% { transform: translate(-4px, 2px); }
+}
+@keyframes score-pop { 0% { transform: scale(1.65) rotate(-8deg); color: #ffdd81; } 100% { transform: scale(1); } }
+@keyframes score-drop { 40% { transform: translateY(5px) rotate(-8deg); opacity: .5; } }
+@keyframes score-flash { 50% { transform: scale(1.15); } }
 @media (max-width: 600px) {
-	.score-container {
-		top: auto;
-		bottom: 20px;
-		padding: 8px;
-		max-width: 90%;
-		font-size: 0.7rem;
-		display: flex;
-		flex-direction: column;
-		gap: 5px;
-	}
+  .score-container { width: 100%; }
+  .score-hud { padding: 10px 8px; gap: 12px; }
+  .current-score-section, .high-score-section { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .current-score { font-size: 16px; }
+  .high-score, .multiplier-section { font-size: 12px; }
+  .score-label { font-size: 7px; }
+  .score-actions button { font-size: 7px; padding: 10px 8px; }
 }
-.multiplier-section {
-	position: fixed;
-	top: 10rem;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	text-align: center;
-}
-
-.multiplier-section.hard-hit {
-	animation: hard-hit 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-
-.score-container.shaking {
-	animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-
-.high-score-section {
-	border-top: 1px dashed #5eff5a;
-	padding-top: 8px;
-	margin-top: 8px;
-	font-size: 0.8rem;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 10px;
-}
-
-.high-score {
-	font-weight: bold;
-	color: #fff64d; /* Softer yellow for high score */
-	font-size: 1rem;
-	text-shadow: 0 0 5px rgba(255, 246, 77, 0.5);
-}
-
-.current-score-section {
-	font-size: 0.8rem;
-	margin-bottom: 8px;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 10px;
-}
-
-.current-score-section.drooping {
-	animation: droop 1s ease;
-}
-
-.current-score {
-	transition: all 0.3s ease;
-	font-size: 1.2rem;
-	display: inline-block;
-	padding: 0 8px;
-}
-
-@media (max-width: 480px) {
-	.score-container {
-		padding: 8px;
-		letter-spacing: normal;
-		font-size: 0.9rem;
-	}
-
-	.high-score {
-		font-size: 1rem;
-	}
-
-	.current-score {
-		font-size: 0.9rem;
-	}
-}
-
-@media (max-width: 600px) {
-	.mobile-score-section {
-		display: flex;
-		position: fixed;
-		top: 10px;
-		left: 0;
-		right: 0;
-		background: rgba(26, 26, 46, 0.95);
-		color: #5eff5a;
-		border-radius: var(--border-radius);
-		padding: 8px 10px;
-		margin: 0 auto;
-		width: 85%;
-		max-width: 250px;
-		border: 1px solid #5eff5a;
-		box-shadow: 0 0 8px rgba(94, 255, 90, 0.3);
-		z-index: 101;
-		backdrop-filter: blur(3px);
-		font-size: 0.8rem;
-		justify-content: center;
-		align-items: center;
-		text-align: center;
-		font-family: "Press Start 2P", Courier, monospace;
-		animation: fadeIn 0.5s ease;
-	}
-
-	.mobile-score-section .current-score {
-		color: #fff64d; /* Same yellow as high score */
-		text-shadow: 0 0 5px rgba(255, 246, 77, 0.5);
-		font-weight: bold;
-		transition: all 0.3s ease;
-	}
-
-	.mobile-score-section.drooping {
-		animation: droop 1s ease;
-	}
-}
-
-@keyframes shake {
-	10%,
-	90% {
-		transform: translate3d(-2px, 0, 0);
-	}
-	20%,
-	80% {
-		transform: translate3d(3px, 0, 0);
-	}
-	30%,
-	50%,
-	70% {
-		transform: translate3d(-4px, 0, 0);
-	}
-	40%,
-	60% {
-		transform: translate3d(4px, 0, 0);
-	}
-}
-
-@keyframes droop {
-	0% {
-		transform: rotate(0deg);
-	}
-	50% {
-		transform: rotate(-10deg);
-	}
-	100% {
-		transform: rotate(0deg);
-	}
-}
-
-@keyframes hard-hit {
-	0% {
-		font-size: 100%;
-		opacity: 1;
-	}
-	50% {
-		font-size: 120%;
-		opacity: 0.8;
-	}
-	100% {
-		font-size: 100%;
-		opacity: 1;
-	}
+@media (prefers-reduced-motion: reduce) {
+  .multiplier-section.hard-hit, .score-container.shaking,
+  .current-score.scored, .current-score-section.drooping { animation: none; }
 }

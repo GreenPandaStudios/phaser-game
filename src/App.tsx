@@ -1,19 +1,20 @@
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, NavLink } from 'react-router-dom';
+import { CrtEffect } from './components/CrtEffect';
 import './App.css'
 
 
 const App = () => {
   return (
-    <div className="app-wrapper">
+    <><div className="app-wrapper">
       <nav className="navbar">
         <div className="navbar-container">
           <h1 className="navbar-logo">Ballgust</h1>
           <ul className="navbar-menu">
             <li className="navbar-item">
-              <Link to="/" className="navbar-link">Play</Link>
+              <NavLink to="/" end className="navbar-link">Play</NavLink>
             </li>
             <li className="navbar-item">
-              <Link to="/leaderboard" className="navbar-link">Leaderboard</Link>
+              <NavLink to="/leaderboard" className="navbar-link">Leaderboard</NavLink>
             </li>
           </ul>
         </div>
@@ -21,7 +22,7 @@ const App = () => {
       <main className="content-container">
         <Outlet />
       </main>
-    </div>
+    </div><CrtEffect /></>
   )
 }
 

@@ -29,11 +29,13 @@ function gameConfig(
 		},
 		render: {
 			pixelArt: true,
+			antialias: false,
+			roundPixels: true,
 		},
 		scene: [GameScene],
 	};
 }
 
-export function createGame(parent: string): Phaser.Game {
-	return new Phaser.Game(gameConfig(import.meta.env.DEV, parent));
+export function createGame(parent: string, debug = false): Phaser.Game {
+	return new Phaser.Game(gameConfig(debug, parent));
 }

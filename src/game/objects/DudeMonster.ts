@@ -1,11 +1,11 @@
 import { Player } from "./Player";
-import { bindTouch } from "../input";
 
 export class DudeMonster extends Player {
 	readonly SPEED = 500; // Speed of the monster
 	constructor(scene: Phaser.Scene, x: number, y: number) {
 		super(scene, x, y, "dude_monster");
 		this.speed = this.SPEED; // Set the speed of the monster
+		this.bindMobileControls();
 		this.maxForce = this.SPEED;
 		this.texture.setFilter(Phaser.Textures.FilterMode.NEAREST); // Pixel art filter
 		this.setScale(2); // Scale the sprite to 2x its original size
@@ -32,62 +32,6 @@ export class DudeMonster extends Player {
 		);
 	}
 
-	public override handleInput(): void {
-		super.handleInput();
-
-		// Add mobile controls for this game
-		bindTouch(this, (touchPositions) => {
-			let touchInputVector = new Phaser.Math.Vector2(0, 0);
-			let touchIsJumping = false;
-
-			function isOnRightSide(
-				touchPosition: Phaser.Math.Vector2,
-				width: number
-			): boolean {
-				return touchPosition.x > 2 * (width / 3);
-			}
-
-			function isOnLeftSide(
-				touchPosition: Phaser.Math.Vector2,
-				width: number
-			): boolean {
-				return touchPosition.x < width / 3;
-			}
-
-			for (const touchPosition of touchPositions) {
-				// If touching on the right side of the screen, move right
-				if (isOnLeftSide(touchPosition, this.scene.cameras.main.width)) {
-					touchInputVector.add(Phaser.Math.Vector2.LEFT); // Move left
-				}
-				// If touching on the right side of the screen, move right
-				else if (isOnRightSide(touchPosition, this.scene.cameras.main.width)) {
-					touchInputVector.add(Phaser.Math.Vector2.RIGHT); // Move right
-				}
-				if (touchPosition.y < this.scene.cameras.main.height / 2) {
-					// If touching in the upper half of the screen, jump
-					touchIsJumping = true; // Set jumping state
-				}
-			}
-
-			// Normalize the vector to ensure consistent speed
-			if (touchInputVector.length() > 0) {
-				touchInputVector = touchInputVector.normalize();
-			}
-			// Set the input vector to the player
-			this.inputVector = touchInputVector;
-
-			// If the player is jumping, set the jump state
-			if (touchIsJumping) {
-				if (!this.isOnGround) {
-					this.holdingJump = true; // Set holding jump to true
-				} else {
-					this.jump(); // Jump if on the ground
-				}
-			} else {
-				this.holdingJump = false; // Reset holding jump if not jumping
-			}
-		});
-	}
 
 	/**
 	 * Preload the assets for the Dude_Monster player.

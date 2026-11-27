@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ballgust local performance checks</title>
+<style>
+#perf-panel{position:fixed;left:24px;bottom:24px;width:min(720px,calc(100vw - 48px));max-height:55vh;overflow:auto;z-index:2147483647;padding:16px;background:#09130ff5;border:1px solid #9bffa9;color:#d9ffdc;font:12px/1.5 monospace}
+#perf-panel h1{font:16px monospace;margin:0 0 8px}#perf-panel button{font:12px monospace;margin:4px;padding:8px}#perf-results{white-space:pre-wrap}
+</style>
+<div id="root"></div>
+<aside id="perf-panel"><h1>Local performance checks</h1><p>Runs the real UI and game; never submits scores. This page restores its local test save when closed.</p>
+<button id="floor">Run floor regression</button><button id="idle">Run idle soak</button><button id="effects">Run effects soak</button><button id="crt">Compare CRT cost</button>
+<pre id="perf-results" role="status">Loading game...</pre></aside>
+<script type="module" src="./performance-checks.tsx"></script>
+</html>

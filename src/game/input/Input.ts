@@ -12,18 +12,31 @@ export const bindKeys = <
 		throw new Error("Keyboard input is not available");
 	}
 
-	var keyObjects = gameObject.scene.input.keyboard.addKeys({ ...keys }) as K;
+	const keyObjects = gameObject.scene.input.keyboard.addKeys({ ...keys }) as K;
 
 	const keyStates: { [key: string]: boolean } = {};
+	const scene = gameObject.scene;
+	const clearKeys = () => {
+		for (const key in keyStates) keyStates[key] = false;
+		callback(keyStates);
+	};
+	scene.events.on(Phaser.Scenes.Events.PAUSE, clearKeys);
+	gameObject.once("destroy", () => scene.events.off(Phaser.Scenes.Events.PAUSE, clearKeys));
 	for (const key in keyObjects) {
 		keyStates[key] = false;
-		(keyObjects[key] as Phaser.Input.Keyboard.Key).on("down", () => {
+		const onDown = () => {
 			keyStates[key] = true;
 			callback(keyStates);
-		});
-		keyObjects[key].on("up", () => {
+		};
+		const onUp = () => {
 			keyStates[key] = false;
 			callback(keyStates);
+		};
+		keyObjects[key].on("down", onDown);
+		keyObjects[key].on("up", onUp);
+		gameObject.once("destroy", () => {
+			keyObjects[key].off("down", onDown);
+			keyObjects[key].off("up", onUp);
 		});
 	}
 };
@@ -98,14 +111,15 @@ export const bindTouch = (
 	if (!gameObject.scene.input) {
 		throw new Error("Touch input is not available");
 	}
-	gameObject.scene.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+	const input = gameObject.scene.input;
+	const onDown = (pointer: Phaser.Input.Pointer) => {
 		touchPositions.set(
 			pointer.id,
 			new Phaser.Math.Vector2(pointer.x, pointer.y)
 		);
 		callback(Array.from(touchPositions.values()));
-	});
-	gameObject.scene.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+	};
+	const onMove = (pointer: Phaser.Input.Pointer) => {
 		// Handle touch input updates
 		if (!pointer.isDown) return;
 		touchPositions.set(
@@ -113,11 +127,25 @@ export const bindTouch = (
 			new Phaser.Math.Vector2(pointer.x, pointer.y)
 		);
 		callback(Array.from(touchPositions.values()));
-	});
-	gameObject.scene.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+	};
+	const onUp = (pointer: Phaser.Input.Pointer) => {
 		// Handle touch input updates
 		touchPositions.delete(pointer.id);
 		callback(Array.from(touchPositions.values()));
+	};
+	input.on("pointerdown", onDown);
+	input.on("pointermove", onMove);
+	input.on("pointerup", onUp);
+	input.on("pointerupoutside", onUp);
+	const scene = gameObject.scene;
+	const clearTouches = () => { touchPositions.clear(); callback([]); };
+	scene.events.on(Phaser.Scenes.Events.PAUSE, clearTouches);
+	gameObject.once("destroy", () => {
+		input.off("pointerdown", onDown);
+		input.off("pointermove", onMove);
+		input.off("pointerup", onUp);
+		input.off("pointerupoutside", onUp);
+		scene.events.off(Phaser.Scenes.Events.PAUSE, clearTouches);
 	});
 };
 

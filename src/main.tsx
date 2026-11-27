@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { LeaderBoard, PhaserGame, ScoreKeeper } from './components'
+import { LeaderBoard } from './components'
+import { GameScreen } from './components/GameScreen'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './index.css'
 import App from './App.tsx'
@@ -12,11 +13,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true, // This is the default component shown at "/"
-        element: (
-          <ScoreKeeper>
-            <PhaserGame />
-          </ScoreKeeper>
-        ),
+        element: <GameScreen />,
       },
       {
         path: 'leaderboard',

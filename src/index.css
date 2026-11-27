@@ -1,91 +1,37 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
-
-/* Prevent white flash by setting default background color */
-html,
-body {
-	background-color: #1a1a2e;
-	margin: 0;
-	padding: 0;
-	height: 100%;
-	width: 100%;
-	overflow-x: hidden;
-}
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
 
 :root {
-	--primary-color: #646cff;
-	--primary-hover: #535bf2;
-	--dark-bg: #1a1a2e;
-	--text-light: #ffffff;
-	--text-dark: #213547;
-	--text-muted: #888;
-	--card-bg: #f9f9f9;
-	--border-radius: 8px;
-	--transition-speed: 0.3s;
-
-	font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-	line-height: 1.5;
-	font-weight: 400;
-
-	color-scheme: dark light;
-	color: var(--text-light);
-	background-color: var(--dark-bg);
-
-	font-synthesis: none;
-	text-rendering: optimizeLegibility;
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
+  --primary-color: #9bffa9;
+  --primary-hover: #d2ffcc;
+  --dark-bg: #0a100f;
+  --text-light: #d9ebdc;
+  --text-muted: #88a58d;
+  --border-radius: 0;
+  --screen-line: #355843;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color-scheme: dark;
+  color: var(--text-light);
+  background: var(--dark-bg);
+  font-synthesis: none;
 }
 
-a {
-	font-weight: 500;
-	color: var(--primary-color);
-	text-decoration: inherit;
-	transition: color var(--transition-speed) ease;
-}
-a:hover {
-	color: var(--primary-hover);
-}
-
-body {
-	margin: 0;
-	padding: 0;
-	min-width: 320px;
-	min-height: 100vh;
-}
-
-h1 {
-	font-size: 3.2em;
-	line-height: 1.1;
-}
-
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; min-width: 320px; min-height: 100vh; background: #171c19; }
+a { color: var(--primary-color); text-decoration: none; }
+a:hover { color: var(--primary-hover); }
+button, input, select { font: inherit; border-radius: 0; }
 button {
-	border-radius: 8px;
-	border: 1px solid transparent;
-	padding: 0.6em 1.2em;
-	font-size: 1em;
-	font-weight: 500;
-	font-family: inherit;
-	background-color: #1a1a1a;
-	cursor: pointer;
-	transition: border-color 0.25s;
+  border: 1px solid var(--screen-line);
+  padding: 10px 12px;
+  color: var(--text-light);
+  background: #101c16;
+  text-transform: uppercase;
+  cursor: pointer;
 }
-button:hover {
-	border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-	outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-	:root {
-		color: #213547;
-		background-color: #ffffff;
-	}
-	a:hover {
-		color: #747bff;
-	}
-	button {
-		background-color: #f9f9f9;
-	}
-}
+button:hover:not(:disabled) { border-color: var(--primary-color); color: var(--primary-color); }
+button:disabled { cursor: default; color: #6f8173; }
+:focus-visible { outline: 2px solid #ffdb8e; outline-offset: 4px; }
+::selection { color: #0a100f; background: #9bffa9; }
+@media (max-width: 600px) { body { padding: 6px; } }

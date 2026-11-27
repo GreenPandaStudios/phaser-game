@@ -4,6 +4,8 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
+		"test": "node --test tests/progression.test.mjs",
+		"typecheck": "tsc -b",
 		"dev:frontend": "vite",
 		"dev:backend": "npm run dev --prefix server",
 		"dev": "concurrently \"npm:dev:frontend\" \"npm:dev:backend\"",

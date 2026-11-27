@@ -14,7 +14,7 @@ export const EmitEvent = <T>(name: EventName, data: T) => {
 	EventBus.emit(name, data);
 };
 
-type EventName = "scored" | "gameOver" | "current-scene-ready";
+type EventName = "scored" | "gameOver" | "current-scene-ready" | "loadout-changed" | "game-reset" | "pause-game" | "sfx-changed" | "hard-hit";
 
 interface Event<T> {
 	name: EventName;

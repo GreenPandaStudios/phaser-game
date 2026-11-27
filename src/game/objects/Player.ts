@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { bindManyKeysToVector, bindManyKeys } from "../input";
+import { bindManyKeysToVector, bindManyKeys, bindTouch } from "../input";
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
 	protected speed: number = 300;
@@ -8,6 +8,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 	protected jumpHeight: number = 300; // Default jump height
 	protected isOnGround: boolean = false; // Track if the player is on the ground
 	protected holdingJump: boolean = false; // Track if the jump key is being held down
+	protected doubleJumpEnabled = false;
+	private jumpsUsed = 0;
 
 	private player_idle: Phaser.Animations.Animation | undefined;
 	private player_running: Phaser.Animations.Animation | undefined;
@@ -37,9 +39,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 			.setMaxVelocity(this.speed * 2, this.speed * 2);
 
 		// Add this player instance to the scene's update list
-		scene.events.on("update", (time: number, delta: number) => {
-			this.update(time, delta);
-		});
+		scene.events.on("update", this.update, this);
+		this.once("destroy", () => scene.events.off("update", this.update, this));
 
 		// Give the player a capsule shape for collision
 		this.setSize(16, 30); // Adjust size as needed
@@ -81,12 +82,36 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 				Phaser.Input.Keyboard.KeyCodes.UP,
 			],
 			(isDown) => {
+				const justPressed = isDown && !this.holdingJump;
 				this.holdingJump = isDown; // Track if the jump key is held down
-				if (isDown) {
+				if (justPressed) {
 					this.jump();
 				}
 			}
 		);
+	}
+
+	protected bindMobileControls(): void {
+		bindTouch(this, (positions) => {
+			const width = this.scene.scale.width;
+			const height = this.scene.scale.height;
+			let x = 0;
+			let jumping = false;
+			for (const position of positions) {
+				if (position.x < width / 3) x -= 1;
+				if (position.x > width * 2 / 3) x += 1;
+				if (position.y < height / 2) jumping = true;
+			}
+			const justPressed = jumping && !this.holdingJump;
+			this.inputVector.set(Phaser.Math.Clamp(x, -1, 1), 0);
+			this.holdingJump = jumping;
+			if (justPressed) this.jump();
+		});
+	}
+
+	public clearInput(): void {
+		this.inputVector.set(0, 0);
+		this.holdingJump = false;
 	}
 
 	/**
@@ -97,6 +122,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
 	update(t: number, dt: number): void {
 		super.update(t, dt);
+		this.handleGroundCollision();
+		if (this.isOnGround && this.body && this.body.velocity.y >= 0) this.jumpsUsed = 0;
 		// Update the player's position based on input
 		this.setAccelerationX(
 			this.inputVector.x * this.maxForce * dt * (this.isOnGround ? 1.0 : 0.5)
@@ -108,7 +135,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
 		if (this.holdingJump) {
 			if (this.isOnGround) {
-				this.jump(); // Jump if on the ground
+				if (this.jumpsUsed === 0) this.jump();
 			} else {
 				// If holding jump in the air, allow for floating effect on the way down
 				if (this.body && this.body.velocity && this.body.velocity.y > 0) {
@@ -123,7 +150,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 			}
 		}
 
-		this.handleGroundCollision();
 		this.setAnimationState();
 	}
 	/**
@@ -131,10 +157,19 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 	 * This method is called when the jump key is pressed.
 	 */
 	protected jump(): void {
-		if (!this.isOnGround) {
-			return; // Prevent jumping if not on the ground
-		}
+		this.handleGroundCollision();
+		if (this.isOnGround && this.body && this.body.velocity.y >= 0) this.jumpsUsed = 0;
+		const groundedJump = this.isOnGround && this.jumpsUsed === 0;
+		const secondJump = this.doubleJumpEnabled && this.jumpsUsed === 1;
+		if (!groundedJump && !secondJump) return;
+		this.jumpsUsed += 1;
+		this.isOnGround = false;
 		this.setVelocityY(-this.jumpHeight); // Adjust value for jump height
+		this.scene.events.emit("player-jump", { x: this.x, y: this.y, second: this.jumpsUsed === 2 });
+		if (this.jumpsUsed === 2) {
+			this.setTint(0x9fffff);
+			this.scene.time.delayedCall(150, () => { if (this.active) this.clearTint(); });
+		}
 	}
 	/**
 	 * Handle ground collision logic.
@@ -157,13 +192,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 		player_running: Phaser.Types.Animations.Animation,
 		player_in_air: Phaser.Types.Animations.Animation
 	): void {
-		const idleAnim = this.scene.anims.create(player_idle);
-		const runningAnim = this.scene.anims.create(player_running);
-		const inAirAnim = this.scene.anims.create(player_in_air);
+		const idleAnim = this.scene.anims.get(player_idle.key!) || this.scene.anims.create(player_idle);
+		const runningAnim = this.scene.anims.get(player_running.key!) || this.scene.anims.create(player_running);
+		const inAirAnim = this.scene.anims.get(player_in_air.key!) || this.scene.anims.create(player_in_air);
 
-		this.player_idle = idleAnim !== false ? idleAnim : undefined;
-		this.player_running = runningAnim !== false ? runningAnim : undefined;
-		this.player_in_air = inAirAnim !== false ? inAirAnim : undefined;
+		this.player_idle = idleAnim || undefined;
+		this.player_running = runningAnim || undefined;
+		this.player_in_air = inAirAnim || undefined;
 
 		// Set the default animation to idle
 		if (this.player_idle) {
@@ -203,5 +238,5 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 	 */
 
 	// Preload method is empty, but can be overridden in subclasses
-	public static preload(_scene: Phaser.Scene): void {}
+	public static preload(_scene: Phaser.Scene): void { void _scene; }
 }

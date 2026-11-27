@@ -39,7 +39,10 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
     }, [ref]);
 
     useEffect(() => {
-        RegisterEvent("current-scene-ready", (scene_instance: Phaser.Scene) => {
+        const handleSceneReady = (scene_instance: Phaser.Scene) => {
+            const canvas = scene_instance.game.canvas;
+            canvas.tabIndex = 0;
+            canvas.setAttribute("aria-label", "Ballgust game. Arrow keys or A and D to move. Space, W, or up arrow to jump.");
             if (currentActiveScene && typeof currentActiveScene === 'function') {
 
                 currentActiveScene(scene_instance);
@@ -52,9 +55,10 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
                 ref.current = { game: game.current, scene: scene_instance };
             }
 
-        });
+        };
+        RegisterEvent("current-scene-ready", handleSceneReady);
         return () => {
-            RemoveEvent("current-scene-ready");
+            RemoveEvent("current-scene-ready", handleSceneReady);
         }
     }, [currentActiveScene, ref]);
 

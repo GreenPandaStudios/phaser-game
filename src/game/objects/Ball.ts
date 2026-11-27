@@ -5,8 +5,8 @@ import { EmitEvent } from "../EventBus";
 export class Ball extends Phaser.Physics.Arcade.Sprite {
 	private lastHit: Date = new Date();
 	private multiplyer: number = 1; // Multiplier for scoring, can be adjusted
-	constructor(scene: Phaser.Scene, x: number, y: number) {
-		super(scene, x, y, "ball");
+	constructor(scene: Phaser.Scene, x: number, y: number, player: Player, texture = "ball") {
+		super(scene, x, y, texture);
 
 		// Enable physics for the ball
 		scene.physics.world.enable(this);
@@ -34,7 +34,7 @@ export class Ball extends Phaser.Physics.Arcade.Sprite {
 		scene.add.existing(this);
 
 		// Allow it to collide with other objects
-		scene.physics.add.collider(this, scene.children.getAll(), (ball, other) => {
+		scene.physics.add.collider(this, player, (ball, other) => {
 			if (other instanceof Phaser.Physics.Arcade.Sprite) {
 				// Handle collision with other sprites
 				(ball as Ball).handleCollision(other);
@@ -46,25 +46,28 @@ export class Ball extends Phaser.Physics.Arcade.Sprite {
 		}
 
 		scene.physics.world.on("worldbounds", this.handleWorldBounds, this);
+		this.once("destroy", () => scene.physics.world.off("worldbounds", this.handleWorldBounds, this));
 	}
 
 	static preload(scene: Phaser.Scene): void {
 		scene.load.image("ball", "/gameAssets/objects/ball.png");
+		scene.load.image("woodgrain-ball", "/gameAssets/objects/woodgrain-ball.png");
 	}
 	private collisionCount: number = 0;
 
 	public handleWorldBounds(
-		_body: Phaser.Physics.Arcade.Body,
+		body: Phaser.Physics.Arcade.Body,
 		up: boolean,
 		down: boolean,
 		left: boolean,
 		right: boolean
 	): void {
+		if (body !== this.body) return;
 		if (down) {
 			this.resetHitCounter();
 		}
 		if (up || left || right) {
-			this.handleScored();
+			this.handleScored("wall");
 		}
 	}
 
@@ -73,6 +76,7 @@ export class Ball extends Phaser.Physics.Arcade.Sprite {
 		const otherSprite = other as Phaser.Physics.Arcade.Sprite;
 
 		const isBallMovingFast = this.body && this.body.velocity.length() > 300;
+		const impactPower = Math.max(this.body?.velocity.length() ?? 0, otherSprite.body?.velocity.length() ?? 0);
 		const isOtherMovingFast =
 			otherSprite.body && otherSprite.body.velocity.length() > 300;
 
@@ -109,6 +113,13 @@ export class Ball extends Phaser.Physics.Arcade.Sprite {
 		}
 
 		if (other instanceof Player) {
+			if (impactPower >= 600) EmitEvent("hard-hit", undefined);
+			// Arcade keeps resolving contacts when the ball rests against a player.
+			// Emit visual feedback only for an actual moving impact.
+			if (impactPower >= 80) {
+				this.scene.events.emit("ball-impact", { x: this.x, y: this.y, score: this.collisionCount,
+					points: 0, multiplier: this.multiplyer, power: impactPower, kind: "contact" });
+			}
 			if (
 				!(isOtherMovingFast || isBallMovingFast) || // Check if the other sprite is not moving fast
 				new Date().getTime() - this.lastHit.getTime() < 400
@@ -123,24 +134,31 @@ export class Ball extends Phaser.Physics.Arcade.Sprite {
 				}
 
 				// If the other sprite is a player, increase the collision count
-				this.handleScored();
+				this.handleScored("player", impactPower);
 			}
 		}
 	}
 
 	public resetHitCounter(): void {
-		// Use both EventBus and scene events for compatibility
-		EmitEvent("gameOver", this.collisionCount);
+		// A resting ball touches the floor every physics step. End a scored
+		// rally once, rather than scheduling UI work for each resting contact.
+		if (this.collisionCount === 0) return;
+		const score = this.collisionCount;
 		this.collisionCount = 0;
-		this.multiplyer = 1; // Reset the multiplier
+		this.multiplyer = 1;
+		this.scene.events.emit("rally-end", { score, x: this.x, y: this.y });
+		// Use both EventBus and scene events for compatibility
+		EmitEvent("gameOver", score);
 	}
 
-	public handleScored(): void {
+	public handleScored(kind: "wall" | "player" = "player", power = this.body?.velocity.length() ?? 0): void {
 		this.collisionCount += this.multiplyer;
 		this.lastHit = new Date(); // Update the last hit time
 		EmitEvent("scored", {
 			score: this.collisionCount,
 			multiplier: this.multiplyer,
 		});
+		this.scene.events.emit("ball-impact", { x: this.x, y: this.y, score: this.collisionCount,
+			points: this.multiplyer, multiplier: this.multiplyer, power, kind });
 	}
 }

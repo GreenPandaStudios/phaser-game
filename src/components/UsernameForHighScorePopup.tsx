@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { makeRequest, createScoreSignature } from "../utils";
-import { RegisterEvent, RemoveEvent } from "../game";
+import { EmitEvent, RegisterEvent, RemoveEvent } from "../game";
 import "./UsernameForHighScorePopup.css";
+import { readProgress, shouldPromptForHighScore } from "../game/progression";
 
 interface HighScoreSubmission {
     username: string;
@@ -20,13 +21,17 @@ interface UsernameForHighScorePopupProps {
  */
 export const UsernameForHighScorePopup: React.FC<UsernameForHighScorePopupProps> = ({ onUsernameSubmit, children }) => {
     const [isVisible, setIsVisible] = useState(false);
-    const [username, setUsername] = useState('');
     const [inputValue, setInputValue] = useState('');
     const [currentScore, setCurrentScore] = useState(0);
     const [currentSignature, setCurrentSignature] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        EmitEvent("pause-game", { reason: "high-score", paused: isVisible });
+        return () => EmitEvent("pause-game", { reason: "high-score", paused: false });
+    }, [isVisible]);
 
     // Listen for game over events
     useEffect(() => {
@@ -39,7 +44,7 @@ export const UsernameForHighScorePopup: React.FC<UsernameForHighScorePopupProps>
 
 
             // Only show popup if this is a high score
-            if (score > currentHighScore) {
+            if (shouldPromptForHighScore(score, currentHighScore, readProgress().bestScore)) {
                 // Create the signature for the score
                 setCurrentScore(score);
                 setCurrentSignature(await createScoreSignature(score));
@@ -91,7 +96,6 @@ export const UsernameForHighScorePopup: React.FC<UsernameForHighScorePopupProps>
             localStorage.setItem('highScore', currentScore.toString());
 
             setSuccess("Score submitted successfully!");
-            setUsername(inputValue);
 
             // Call the onUsernameSubmit callback if provided
             if (onUsernameSubmit) {
@@ -110,12 +114,10 @@ export const UsernameForHighScorePopup: React.FC<UsernameForHighScorePopupProps>
         }
     };
 
-    // Return the component - only render if visible
-    if (!isVisible) {
-        return children;
-    }
-
     return (
+        <>
+        {children}
+        {isVisible && (
         <div className="username-popup-overlay">
             <div className="username-popup-container">
                 <h2 className="username-popup-title">New High Score!</h2>
@@ -157,5 +159,7 @@ export const UsernameForHighScorePopup: React.FC<UsernameForHighScorePopupProps>
                 </form>
             </div>
         </div>
+        )}
+        </>
     );
 }

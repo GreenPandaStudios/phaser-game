@@ -1,0 +1,57 @@
+.collection-button { border-color: #76ad7c; color: #b9ffbc; }
+.game-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--screen-line);
+  color: #9ab59f;
+  font-size: 7px;
+  line-height: 1.8;
+  text-transform: uppercase;
+}
+.game-footer [role="status"] { color: #ffdc8b; text-align: right; margin-left: auto; }
+.sound-toggle { font-size: 6px; padding: 4px 5px; color: #9ab59f; white-space: nowrap; }
+.touch-controls { display: none; }
+.collection-dialog {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  color: var(--text-light);
+  background: #101b15;
+  border: 2px solid #89b78f;
+  padding: 22px;
+  font-size: 9px;
+  line-height: 1.8;
+  box-shadow: 0 0 0 4px #15241a, 0 20px 80px #000b;
+}
+.collection-dialog::backdrop { background: #020906d9; }
+.collection-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.collection-heading h2 { margin: 0; color: #b9ffbc; font-size: 14px; text-transform: uppercase; }
+.collection-heading button { padding: 3px 8px; font: 22px/1.2 monospace; }
+.collection-intro { color: #ffdc8b; font-size: 8px; margin: 12px 0 18px; text-transform: uppercase; }
+.character-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.character-choice { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 10px 8px; font-size: 9px; }
+.character-choice.selected { border-color: #b9ffbc; background: #213628; }
+.character-choice img { width: 64px; height: 64px; image-rendering: pixelated; }
+.character-choice:disabled img { opacity: .35; }
+.character-choice small { font-size: 7px; color: #8fa995; }
+.character-choice.selected small { color: #b9ffbc; }
+.loadout-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; margin-top: 12px; font-size: 9px; }
+.loadout-row select { width: 100%; min-width: 0; padding: 10px 8px; border: 1px solid #46664d; color: #d9ebdc; background: #0b130e; font-size: 9px; }
+.ability-help { margin: 16px 0; font-size: 8px; color: #a5bbaa; }
+.collection-footer { display: flex; justify-content: flex-end; gap: 12px; padding-top: 16px; border-top: 1px solid var(--screen-line); }
+.collection-footer button { font-size: 8px; }
+@media (pointer: coarse) { .keyboard-controls { display: none; } .touch-controls { display: inline; } }
+@media (max-width: 600px) {
+  .game-footer { padding: 10px 8px; font-size: 6px; flex-wrap: wrap; }
+  .collection-dialog { padding: 16px; }
+  .collection-heading h2 { font-size: 11px; }
+  .collection-intro { font-size: 7px; }
+  .loadout-row { grid-template-columns: 90px 1fr; font-size: 8px; gap: 8px; }
+  .loadout-row select { font-size: 8px; }
+  .character-choice { font-size: 8px; }
+  .collection-footer { gap: 8px; }
+  .collection-footer button { font-size: 7px; }
+}
