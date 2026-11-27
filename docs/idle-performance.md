@@ -24,3 +24,7 @@ The final three-minute test placed the ball directly on Kai and left the actual 
 `npm run typecheck`, `npm test` (11 progression tests), and `npm run build` passed. Browser gameplay checks passed for the original character (45 assertions) and Kai (47 assertions), including stationary contact, hard-hit-only shake, jump limits, parallax, and listener cleanup after re-equipping. Kai's four output PNGs have binary alpha and share 15 used colors from the fixed 16-color palette.
 
 Object counts cover the game and its effects; they are not a browser heap allocation profile. The reproduced idle work is fixed, but a short soak cannot rule out every possible long-session browser or GPU issue.
+
+## Animation and loss-feedback follow-up
+
+The run cycle now has six distinct leg poses with near/far legs alternating. A browser regression reproduced the old airborne freeze, then passed after jump poses were tied to vertical velocity. The new 280-pixel point-loss X uses at most one transient overlay and destroys its graphics/text after 1.2 seconds. Updated gameplay checks pass 52 assertions for Kai and 47 for Dude Monster. Repeated floor-contact and three-burst pool tests still pass with the loss marker enabled.

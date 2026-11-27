@@ -33,6 +33,7 @@ export class GameJuice {
 	private player: Player;
 	private grounded = false;
 	private lastStep = 0;
+	private lossOverlay?: Phaser.GameObjects.Container;
 
 	constructor(scene: Phaser.Scene, ball: Ball, player: Player) {
 		this.scene = scene;
@@ -139,10 +140,45 @@ export class GameJuice {
 		if (score > 0) {
 			this.sparks.explode(this.reducedMotion ? 12 : 180, x, y - 8);
 			this.tone(220, 70, 0.18);
+			this.showLoss(score);
 		}
 		this.lastScore = 0;
 		this.lastMultiplier = 1;
 	};
+
+	private showLoss(score: number): void {
+		if (this.lossOverlay) {
+			this.scene.tweens.killTweensOf([this.lossOverlay, ...this.lossOverlay.list]);
+			this.lossOverlay.destroy();
+		}
+		const shade = this.scene.add.rectangle(400, 300, 800, 600, 0x090711, 0.45);
+		const cross = this.scene.add.graphics().setPosition(400, 235);
+		// Overlapping blocks make a solid, chunky 280-pixel X under the CRT.
+		for (const [color, padding] of [[0x140a18, 6], [0xff5474, 0]] as const) {
+			cross.fillStyle(color);
+			for (let index = 0; index < 9; index += 1) {
+				const y = -140 + index * 28;
+				for (const x of [-140 + index * 28, 84 - index * 28]) {
+					cross.fillRect(x - padding, y - padding, 56 + padding * 2, 56 + padding * 2);
+				}
+			}
+		}
+		const label = this.scene.add.text(400, 405, "POINTS LOST", {
+			fontFamily: '"Press Start 2P", monospace', fontSize: "24px", color: "#fff2e2",
+			stroke: "#140a18", strokeThickness: 6,
+		}).setOrigin(0.5);
+		const count = this.scene.add.text(400, 460, `-${score}`, {
+			fontFamily: '"Press Start 2P", monospace', fontSize: "56px", color: "#ff7890",
+			stroke: "#140a18", strokeThickness: 8,
+		}).setOrigin(0.5);
+		const overlay = this.scene.add.container(0, 0, [shade, cross, label, count]).setDepth(40).setName("score-loss");
+		this.lossOverlay = overlay;
+		if (!this.reducedMotion) this.scene.tweens.add({ targets: cross, scale: { from: 0.7, to: 1 }, duration: 120, ease: "Back.Out" });
+		this.scene.tweens.add({ targets: overlay, alpha: 0, delay: 1000, duration: 200, onComplete: () => {
+			overlay.destroy();
+			if (this.lossOverlay === overlay) this.lossOverlay = undefined;
+		} });
+	}
 
 	private ring(x: number, y: number, color: number, strength: number): void {
 		const ring = this.scene.add.rectangle(x, y, 20, 20).setStrokeStyle(3, color)
@@ -198,6 +234,11 @@ export class GameJuice {
 	private setMuted = (enabled: boolean): void => { this.muted = !enabled; };
 
 	private destroy = (): void => {
+		if (this.lossOverlay) {
+			this.scene.tweens.killTweensOf([this.lossOverlay, ...this.lossOverlay.list]);
+			this.lossOverlay.destroy();
+			this.lossOverlay = undefined;
+		}
 		this.slowMotion?.remove();
 		if (this.scene.physics.world) this.scene.physics.world.timeScale = 1;
 		this.scene.events.off("ball-impact", this.impact);

@@ -8,11 +8,11 @@ The Loadout button pauses play. Selecting a character selects its matching set; 
 
 Scenery and ball art were created with the built-in ImageGen tool. The campus photo supplied the barn, hillside, timber walkway, and bridge composition. Kai’s portrait photo supplied his short dark hair, glasses, smile, and blue button-down shirt.
 
-Kai keeps the **first generated design** retained in `artwork/kai-first-design.png`. The built-in ImageGen edit in `artwork/kai-no-hat-source.png` replaces its cap-like cyan hair rim with natural short, side-parted dark hair. His glasses, smile, blue button-down, body proportions, and source poses are retained.
+Kai keeps the first design's friendly face, short side-parted dark hair, rectangular glasses, white smile, blue button-down, and navy trousers. The built-in ImageGen source for the current appearance is `artwork/kai-run-cycle-source.png`. The original run artwork repeated the same forward leg and padded four poses into six; the replacement uses explicit native-grid limb poses guided by Dude Monster's original six-frame run cycle.
 
-`scripts/redraw_kai.py` processes the edited artwork into true native **64×64** frames with one shared nearest-neighbor scale, a fixed 16-color palette, no dithering, and binary transparency. It removes stray alpha islands and aligns grounded feet without resizing individual characters. Four source poses per animation are mapped to the existing 4/6/6 frame counts. Each saved pixel occupies one whole native grid cell; enlarged previews use integer nearest-neighbor scaling. The native resolution retains the first design's small glasses and smile.
+`scripts/redraw_kai.py` reuses one head and shirt core so the face and clothing cannot drift. The near and far legs exchange forward/back positions over contact, down, and passing phases, with opposing arm swing and a one-pixel body bob. All six run frames have distinct lower-body artwork and play at 10 FPS. Idle frames include a small breath and blink. Six jump poses follow vertical velocity through launch, ascent, tuck, apex, fall, and landing; landing returns to idle. A one-FPS airborne loop no longer holds the same drawing through most of the jump.
 
-Kai displays at 64×64 game pixels, the same frame size as Dude Monster's 32×32 art at 2× scale. Kai's world collision body remains 32×60. Image generation mode, prompt, sources, and production outputs are recorded in `artwork/kai-no-hat-notes.md`.
+The script uses native **64×64** pixels, a shared 17-color palette, no dithering or antialiasing, and binary transparency. Kai displays at the same 64×64 frame size and 32×60 world collision body as before. `artwork/kai-run-animation.gif`, `kai-idle-animation.gif`, and `kai-jump-animation.gif` preview the exported frames at integer nearest-neighbor enlargement. The run GIF uses the game's actual 100 ms frame timing; airborne poses in the game follow physics rather than the GIF's fixed preview timing. Source, prompt, and processing notes are in `artwork/kai-no-hat-notes.md`.
 
 The scenery uses an opaque lavender/periwinkle clouded sky and a transparent red barn campus and green hillside with the elevated timber walkway. The foreground bridge was removed at the user’s request. The ball uses honey-brown woodgrain arcs, an indigo outline, a cream highlight, and a cyan rim.
 
@@ -22,7 +22,7 @@ The scenery uses an opaque lavender/periwinkle clouded sky and a transparent red
 | --- | --- |
 | `public/gameAssets/Players/Kai_Wood/kai-idle.png` | 256×64; four 64×64 frames |
 | `public/gameAssets/Players/Kai_Wood/kai-run.png` | 384×64; six 64×64 frames |
-| `public/gameAssets/Players/Kai_Wood/kai-jump.png` | 384×64; six 64×64 frames; frames 2–4 used in air |
+| `public/gameAssets/Players/Kai_Wood/kai-jump.png` | 384×64; six 64×64 poses selected by vertical velocity |
 | `public/gameAssets/Players/Kai_Wood/portrait.png` | 64×64 |
 | `public/gameAssets/Backgrounds/Kai_Campus/{sky,campus}.png` | 400×300 per layer |
 | `public/gameAssets/objects/woodgrain-ball.png` | 16×16 |
@@ -39,7 +39,7 @@ A full-page SVG post-processing filter adds barrel curvature, displaced red/blue
 
 ## Impact feedback
 
-`GameJuice` provides dense pixel sparks, a neon ball trail, running/landing dust, jump bursts, expanding diamond shockwaves, colored hit flashes, floating point values, score-counter punches, multiplier confetti, and celebrations every 25 points and at 420. Particle pools are bounded and all scene listeners are removed on shutdown/re-equipping.
+`GameJuice` provides dense pixel sparks, a neon ball trail, running/landing dust, jump bursts, expanding diamond shockwaves, colored hit flashes, floating point values, score-counter punches, multiplier confetti, and celebrations every 25 points and at 420. Particle pools are bounded and all scene listeners are removed on shutdown/re-equipping. A scored rally ending displays a solid 280-pixel red X in the center of the playfield, “POINTS LOST,” and the lost score. A dim backdrop improves contrast. The marker holds for one second, then fades for 200 ms and destroys all its objects; a new loss replaces the previous marker. Resting contact and zero-point rallies do not retrigger it. Reduced-motion users receive a static marker.
 
 Camera and cabinet shake are restricted to **player impacts at 600 pixels/second or faster**. Wall bounces, normal contacts, jumping, landing, rally resets, and milestones do not initiate shake. Hard scored impacts get 55 ms of physics slowdown, restored automatically or on scene shutdown. Reduced-motion preferences disable shake, flash, and slowdown and reduce particle emission.
 
@@ -47,6 +47,6 @@ Short synthesized arcade tones play after the browser unlocks audio through user
 
 ## Verification
 
-Run `npm test` (Node 22.18+ or 24), `npm run typecheck`, and `npm run build`. The local development page `/tests/browser.html` provides locked/Kai gameplay checks for asset sizes, ball scoring, animation and input listener cleanup, keyboard/touch double jump, pause/resume, saved equipment, and parallax. It seeds a test save on its localhost origin and never submits scores. It is not included in the production build.
+Run `python tests/kai_sprites.test.py` with Pillow, `npm test` (Node 22.18+ or 24), `npm run typecheck`, and `npm run build`. The local development page `/tests/browser.html` provides locked/Kai gameplay checks for asset sizes, ball scoring, animation and input listener cleanup, keyboard/touch double jump, pause/resume, saved equipment, and parallax. It also verifies actual six-frame run playback, different rising/falling poses, return to idle, and loss-marker display/cleanup (52 checks for Kai, 47 for the original character). It seeds a test save on its localhost origin and never submits scores. It is not included in the production build.
 
 The local `/tests/performance.html` page runs the actual React UI, Phaser game, and CRT. It tests repeated floor contacts, a three-minute idle soak, three large effect bursts, and CRT timing. It counts active callbacks, scene objects, textures, particles, tweens, and listeners and restores its test save when closed. Findings and verification are in `docs/idle-performance.md`.

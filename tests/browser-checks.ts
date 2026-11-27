@@ -78,6 +78,32 @@ async function run(kai: boolean) {
 	check(player.displayWidth === 64 && player.displayHeight === 64, "Both characters keep the same on-screen frame size");
 	check(body.width === 32 && body.height === 60, "Restoring Kai's artwork preserves the original world collision size");
 	scene.physics.pause();
+	if (kai) {
+		body.blocked.down = true;
+		body.touching.down = false;
+		body.setVelocity(0, 0);
+		const right = scene.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+		const seen = new Set<string | number>();
+		const observe = (_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => seen.add(frame.textureFrame);
+		player.on(Phaser.Animations.Events.ANIMATION_UPDATE, observe);
+		right.emit("down");
+		player.update(scene.time.now, 16);
+		await new Promise(resolve => setTimeout(resolve, 700));
+		player.off(Phaser.Animations.Events.ANIMATION_UPDATE, observe);
+		check(player.anims.currentAnim?.key === "kai-run" && seen.size === 6, "Running actually advances through all six stride frames");
+		right.emit("up");
+		body.blocked.down = false;
+		body.setVelocityY(-290);
+		player.update(scene.time.now, 16);
+		const rising = player.frame.name;
+		body.setVelocityY(220);
+		player.update(scene.time.now, 16);
+		check(player.texture.key === "kai-jump" && player.frame.name !== rising, "Rising and falling immediately use different jump poses");
+		body.blocked.down = true;
+		body.setVelocityY(0);
+		player.update(scene.time.now, 16);
+		check(player.anims.currentAnim?.key === "kai-idle", "Landing returns Kai to his idle animation");
+	}
 	const space = scene.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 	body.blocked.down = true;
 	body.setVelocity(0, 0);
@@ -151,6 +177,12 @@ async function run(kai: boolean) {
 		"A hard player contact triggers shake and respects reduced motion");
 	check(ballBody.width === originalBallWidth, "Visual feedback cannot resize the ball's collision body");
 	camera.shakeEffect.reset();
+	ball.handleScored("wall", 200);
+	ball.resetHitCounter();
+	const loss = scene.children.getByName("score-loss");
+	check(loss instanceof Phaser.GameObjects.Container && loss.visible, "Losing points displays a large central X");
+	await new Promise(resolve => setTimeout(resolve, 1500));
+	check(!scene.children.getByName("score-loss"), "The loss marker expires without accumulating objects");
 	if (kai) {
 		player.x = 100;
 		scene.update(0, 1000);

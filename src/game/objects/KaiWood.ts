@@ -13,10 +13,24 @@ export class KaiWood extends Player {
 		this.setSize(32, 60);
 		this.doubleJumpEnabled = doubleJump;
 		this.setupAnimations(
-			{ key: "kai-idle", frames: scene.anims.generateFrameNumbers("kai-idle"), frameRate: 10, repeat: -1 },
+			{ key: "kai-idle", frames: [
+				{ key: "kai-idle", frame: 0, duration: 600 },
+				{ key: "kai-idle", frame: 1, duration: 80 },
+				{ key: "kai-idle", frame: 2, duration: 0 },
+				{ key: "kai-idle", frame: 3, duration: 80 },
+			], frameRate: 10, repeat: -1 },
 			{ key: "kai-run", frames: scene.anims.generateFrameNumbers("kai-run"), frameRate: 10, repeat: -1 },
-			{ key: "kai-air", frames: scene.anims.generateFrameNumbers("kai-jump", { start: 2, end: 4 }), frameRate: 1, repeat: -1, yoyo: true },
 		);
+	}
+
+	protected override playAirAnimation(): void {
+		const velocity = this.body?.velocity.y ?? 0;
+		// Match the pose to the jump: launch, rise, tuck, apex, fall, landing.
+		// A one-fps loop used to hold the same drawing for most of the jump.
+		const frame = velocity < -240 ? 0 : velocity < -100 ? 1 : velocity < -25 ? 2
+			: velocity < 60 ? 3 : velocity < 180 ? 4 : 5;
+		this.anims.stop();
+		this.setTexture("kai-jump", frame);
 	}
 
 	static override preload(scene: Phaser.Scene): void {

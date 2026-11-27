@@ -190,11 +190,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 	protected setupAnimations(
 		player_idle: Phaser.Types.Animations.Animation,
 		player_running: Phaser.Types.Animations.Animation,
-		player_in_air: Phaser.Types.Animations.Animation
+		player_in_air?: Phaser.Types.Animations.Animation
 	): void {
 		const idleAnim = this.scene.anims.get(player_idle.key!) || this.scene.anims.create(player_idle);
 		const runningAnim = this.scene.anims.get(player_running.key!) || this.scene.anims.create(player_running);
-		const inAirAnim = this.scene.anims.get(player_in_air.key!) || this.scene.anims.create(player_in_air);
+		const inAirAnim = player_in_air && (this.scene.anims.get(player_in_air.key!) || this.scene.anims.create(player_in_air));
 
 		this.player_idle = idleAnim || undefined;
 		this.player_running = runningAnim || undefined;
@@ -225,10 +225,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 				}
 			}
 		} else {
-			if (this.player_in_air) {
-				this.play(this.player_in_air, true);
-			}
+			this.playAirAnimation();
 		}
+	}
+
+	protected playAirAnimation(): void {
+		if (this.player_in_air) this.play(this.player_in_air, true);
 	}
 
 	/**

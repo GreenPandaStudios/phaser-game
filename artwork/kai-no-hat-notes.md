@@ -1,4 +1,18 @@
-# Kai's no-hat pixel sprites
+# Kai's pixel sprites and animation
+
+Mode: built-in ImageGen edit for the appearance source, then the user-authorized Python/Pillow native pixel and frame processing. New source: `kai-run-cycle-source.png`. Pose reference: `kai-run-motion-reference.png`, a nearest-neighbor enlargement of the existing Dude Monster six-frame run. Production remains the four PNGs in `public/gameAssets/Players/Kai_Wood/`.
+
+The generated sheet did not reliably exchange the near and far legs. The final pipeline reuses the first generated head and shirt core, then poses limbs on the native 64x64 grid with explicit contact, down, passing, and opposite phases, opposite arm swing, and a one-pixel body bob. Its 17-color palette and binary transparency prevent smoothing. All six lower-body frames differ; a regression also checks that the near thigh changes sides of the pelvis in the opposite contact frame. Four idle poses include breathing/blinking. Six jump poses are selected by vertical velocity in-game. Original frame size and collision body are preserved.
+
+Animated proofs: `kai-run-animation.gif`, `kai-idle-animation.gif`, `kai-jump-animation.gif`. The run proof uses the exact production frame order and 100 ms timing.
+
+### Appearance generation prompt
+
+Use case: style-transfer / production game sprite animation. Make a replacement RUN ANIMATION atlas for Kai Wood, using Image 1 ONLY as the identity/style reference (short natural side-parted dark hair, no hat, rectangular dark glasses, cheerful white smile, blue short-sleeve button-down, navy trousers and dark shoes; the first friendly chibi proportions). Image 2 is the EXISTING BALLGUST six-frame run animation: use its actual alternating leg phases and strong readable motion as the POSE guide, not its monster face or colors. Output exactly SIX equally sized square cells in a 3-column by 2-row atlas, read left-to-right across the top row then bottom. Each cell contains exactly one full-body Kai facing RIGHT, same head/torso scale and same pelvis position, no drift; native 64x64 pixel character enlarged uniformly 8x into 512x512 cells (overall1536x1024). Natural short hair has absolutely NO headwear, cyan band, cap, brim or blue hair outline. CRUCIAL: this is a genuine RUN CYCLE with BOTH legs alternately reaching forward and backward, not six similar poses with the same leg in front. The NEAR leg is slightly lighter navy and the FAR leg is darker navy so their swapping is clear. Frame 1: near leg reaches forward/right heel-first, far leg stretched behind/left. Frame 2: near leg planted under front hip, far knee passes forward beneath torso. Frame 3: near leg pushes backward/left with toe off, far knee lifted forward/right. Frame 4: FAR leg fully reaches forward/right and NEAR leg stretches behind/left, opposite to Frame 1. Frame 5: far leg planted under front hip, near knee passes forward. Frame 6: far leg pushes backward/left and near knee lifts forward/right, leading seamlessly into Frame 1. Feet must visibly change horizontal position and ground clearance across all six frames. Arms swing OPPOSITE the forward leg. Keep a small consistent running lean, subtle 1-pixel body bob. Preserve Kai's recognizable friendly face in every frame. Use crisp professional 16-bit PIXEL ART, a small flat palette, coherent square pixels, dark clean outlines, no tiny random texture, no gradients, no blur, no antialiasing. Keep identical logical pixel size across the sheet. Real transparent background, generous transparent padding in each cell, no ground shadows, no labels, no text, no gridlines. This must be a usable cyclic sprite animation, with clean readable joints and a complete exchange of the near and far legs in the second half.
+
+## Archived first no-hat revision
+
+The following source and prompt describe the superseded static-frame pipeline.
 
 Mode: built-in ImageGen edit, followed by the user-requested Python/Pillow native pixel processing.
 

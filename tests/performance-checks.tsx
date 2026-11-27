@@ -143,3 +143,31 @@ run("crt", async () => {
   log("CRT restored", await sample(4000));
   check(true, "CRT restored after comparison");
 });
+
+// Visual inspection controls exercise the real game and UI; they are never
+// bundled into the production app. Pause only after the loss marker appears.
+document.getElementById("preview-run")!.addEventListener("click", () => {
+  if (busy || !scene) return;
+  scene.scene.resume(); scene.physics.pause();
+  const player = scene.children.list.find(child => child instanceof Player) as Player;
+  player.setPosition(400, 570).setVelocity(0, 0);
+  const body = player.body as Phaser.Physics.Arcade.Body;
+  body.blocked.down = true; body.touching.down = false;
+  scene.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D).emit("down");
+  output.textContent = "Running preview: physics held, real sprite animation playing.";
+});
+document.getElementById("preview-loss")!.addEventListener("click", () => {
+  if (busy || !scene) return;
+  scene.scene.resume(); scene.physics.pause();
+  for (let point = 0; point < 17; point += 1) ball().handleScored("wall", 200);
+  ball().resetHitCounter();
+  scene.time.delayedCall(220, () => {
+    scene.scene.pause();
+    output.textContent = "Loss preview paused for inspection: a large red X and lost point count are visible. Resume game to continue.";
+  });
+});
+document.getElementById("resume")!.addEventListener("click", () => {
+  scene.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D).emit("up");
+  scene.scene.resume(); scene.physics.resume();
+});
+document.getElementById("hide-controls")!.addEventListener("click", () => { document.getElementById("perf-panel")!.hidden = true; });
